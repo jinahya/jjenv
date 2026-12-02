@@ -160,7 +160,7 @@ To cut a new release:
 3. `.github/workflows/release.yml` fires on the tag: it fails if the tag
    doesn't match `jjenv --version`, otherwise it bumps `url` + `sha256` in the
    tap's `Formula/jjenv.rb` and commits directly to the tap's default branch
-   (via `mislav/bump-homebrew-formula-action`, using the `HOMEBREW_TAP_TOKEN`
+   (via `mislav/bump-homebrew-formula-action@v4.2`, using the `HOMEBREW_TAP_TOKEN`
    secret — a fine-grained PAT with Contents read/write on
    `jinahya/homebrew-tap` only). Wait for it to go green.
    Manual fallback if the workflow can't run: compute the sha256 with
