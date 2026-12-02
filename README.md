@@ -8,7 +8,7 @@ Extra commands for [jenv](https://github.com/jenv/jenv), the Java version manage
 
 ## Status
 
-Early. Two commands (`list-all`, `add-all`) are implemented and working. Verified on macOS (local bats), inside an Alpine container (`./run-tests.sh --docker`), and against a real OpenJDK install on Debian (`./test/smoke-linux.sh`). 31/31 bats tests pass, and Linux discovery actually finds JDKs under `/usr/lib/jvm/`.
+Early. Two commands (`list-all`, `add-all`) are implemented and working. Verified on macOS (local bats), inside an Alpine container (`./run-tests.sh --docker`), and against a real OpenJDK install on Debian (`./test/smoke-linux.sh`). 34/34 bats tests pass, and Linux discovery actually finds JDKs under `/usr/lib/jvm/`.
 
 ## Requirements
 
@@ -155,7 +155,7 @@ Test suite is bats. From the repo root:
 
 `./run-tests.sh --docker` keeps the bats suite hermetic (fake JDKs, fake `jenv`) — it verifies that the bash code runs on Linux. `./test/smoke-linux.sh` is a separate Debian-based image with a real `openjdk-17-jdk-headless` installed, used to verify that the Linux discovery globs (`/usr/lib/jvm/*`) actually match a real distro layout.
 
-Neither container ships bash 3.2, so bash 3.2 incompatibilities are still only caught by the local macOS run.
+Neither container ships bash 3.2, so bash 3.2 incompatibilities are caught by the local macOS run. GitHub Actions (`.github/workflows/ci.yml`) runs the bats suite on macOS (system bash 3.2) and Ubuntu, shellcheck, and the Linux smoke test on every push and pull request.
 
 ## License
 

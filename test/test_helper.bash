@@ -19,10 +19,11 @@ setup_env() {
            "$BATS_TEST_TMPDIR/jdks" \
            "$BATS_TEST_TMPDIR/bin"
   # Canonicalize so test variables match the resolved paths add-all produces.
-  export JJENV_TEST_HOME="$(_canon "$BATS_TEST_TMPDIR/home")"
-  export JENV_ROOT="$(_canon "$BATS_TEST_TMPDIR/jenv")"
-  export JJENV_TEST_JDKS="$(_canon "$BATS_TEST_TMPDIR/jdks")"
-  export JJENV_TEST_BIN="$(_canon "$BATS_TEST_TMPDIR/bin")"
+  JJENV_TEST_HOME="$(_canon "$BATS_TEST_TMPDIR/home")"
+  JENV_ROOT="$(_canon "$BATS_TEST_TMPDIR/jenv")"
+  JJENV_TEST_JDKS="$(_canon "$BATS_TEST_TMPDIR/jdks")"
+  JJENV_TEST_BIN="$(_canon "$BATS_TEST_TMPDIR/bin")"
+  export JJENV_TEST_HOME JENV_ROOT JJENV_TEST_JDKS JJENV_TEST_BIN
   export JJENV_LOG="$BATS_TEST_TMPDIR/jenv.log"
   export HOME="$JJENV_TEST_HOME"
   # Keep a minimal PATH so coreutils still work but our fake `jenv` wins.

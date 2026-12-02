@@ -8,7 +8,7 @@ Java 버전 관리자 [jenv](https://github.com/jenv/jenv)를 위한 부가 명�
 
 ## 상태
 
-초기 단계. 현재 두 개의 명령어(`list-all`, `add-all`)가 구현되어 동작합니다. macOS 로컬 bats, Alpine 컨테이너(`./run-tests.sh --docker`), 그리고 실제 Debian + OpenJDK 환경(`./test/smoke-linux.sh`)에서 검증됩니다. 31/31 bats 테스트 통과, Linux 탐색이 실제 `/usr/lib/jvm/` 경로의 JDK를 찾아냄을 확인.
+초기 단계. 현재 두 개의 명령어(`list-all`, `add-all`)가 구현되어 동작합니다. macOS 로컬 bats, Alpine 컨테이너(`./run-tests.sh --docker`), 그리고 실제 Debian + OpenJDK 환경(`./test/smoke-linux.sh`)에서 검증됩니다. 34/34 bats 테스트 통과, Linux 탐색이 실제 `/usr/lib/jvm/` 경로의 JDK를 찾아냄을 확인.
 
 ## 요구 사항
 
@@ -155,7 +155,7 @@ completions/          # bash + zsh 자동 완성
 
 `./run-tests.sh --docker`는 bats 스위트를 페이크 JDK와 페이크 `jenv`로 격리해서 실행합니다 — bash 코드가 Linux에서 동작하는지 검증. `./test/smoke-linux.sh`는 실제 `openjdk-17-jdk-headless`를 설치한 Debian 이미지로, Linux 탐색 글롭(`/usr/lib/jvm/*`)이 실제 배포판 레이아웃과 일치하는지 검증합니다.
 
-두 컨테이너 모두 bash 3.2를 탑재하지 않으므로, bash 3.2 호환성 문제는 여전히 macOS 로컬 실행으로만 검출됩니다.
+두 컨테이너 모두 bash 3.2를 탑재하지 않으므로, bash 3.2 호환성 문제는 macOS 로컬 실행으로 검출됩니다. GitHub Actions(`.github/workflows/ci.yml`)가 모든 push와 pull request마다 macOS(시스템 bash 3.2)와 Ubuntu에서 bats 스위트, shellcheck, Linux 스모크 테스트를 실행합니다.
 
 ## 라이선스
 

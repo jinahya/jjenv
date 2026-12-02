@@ -99,3 +99,11 @@ setup() { setup_env; }
   grep -qxF "add $jdk_b" "$JJENV_LOG"
   ! grep -qxF "add $jdk_a" "$JJENV_LOG"
 }
+
+@test "search roots containing spaces are scanned" {
+  mkdir -p "$JJENV_TEST_JDKS/my jdks"
+  jdk="$(make_jdk "my jdks/jdk-21")"
+  run_jjenv list-all --no-defaults --path "$JJENV_TEST_JDKS/my jdks"
+  [ "$status" -eq 0 ]
+  [ "$output" = "$jdk" ]
+}

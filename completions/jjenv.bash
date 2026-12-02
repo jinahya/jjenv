@@ -1,8 +1,8 @@
+# shellcheck shell=bash disable=SC2207  # COMPREPLY=( $(compgen ...) ) is the bash 3.2 idiom (no mapfile).
 _jjenv() {
-  local cur prev
+  local cur
   COMPREPLY=()
   cur="${COMP_WORDS[COMP_CWORD]}"
-  prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [ "$COMP_CWORD" -eq 1 ]; then
     local commands

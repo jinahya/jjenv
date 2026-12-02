@@ -1,0 +1,2 @@
+# Resolve `. "${BASH_SOURCE[0]%/*}/lib/..."` relative to the sourcing script.
+source-path=SCRIPTDIR

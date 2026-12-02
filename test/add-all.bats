@@ -113,3 +113,29 @@ setup() { setup_env; }
   [ "$status" -eq 0 ]
   [[ "$output" == *"no JDKs found"* ]]
 }
+
+@test "search roots containing spaces are scanned" {
+  mkdir -p "$JJENV_TEST_JDKS/my jdks"
+  jdk="$(make_jdk "my jdks/jdk-21")"
+  run_jjenv add-all --dry-run --no-defaults --path "$JJENV_TEST_JDKS/my jdks"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"would add: $jdk"* ]]
+  [[ "$output" == *"1 would be added"* ]]
+}
+
+@test "a failing jenv add is reported and makes add-all exit non-zero" {
+  jdk_a="$(make_jdk a)"
+  jdk_b="$(make_jdk b)"
+  cat > "$JJENV_TEST_BIN/jenv" <<EOS
+#!/usr/bin/env bash
+echo "\$@" >> "$JJENV_LOG"
+[ "\$2" = "$jdk_a" ] && exit 1
+exit 0
+EOS
+  chmod +x "$JJENV_TEST_BIN/jenv"
+  run_jjenv add-all --no-defaults --path "$JJENV_TEST_JDKS"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"jenv add failed for $jdk_a"* ]]
+  [[ "$output" == *"summary: 1 added, 1 failed, 0 already registered"* ]]
+  grep -qxF "add $jdk_b" "$JJENV_LOG"
+}

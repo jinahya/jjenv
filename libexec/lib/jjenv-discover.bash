@@ -1,4 +1,6 @@
 # Shared JDK discovery for jjenv commands.
+# shellcheck shell=bash
+# shellcheck disable=SC2154  # verbose/no_defaults/extra_paths come from the caller (see contract below).
 #
 # Sourced by libexec/jjenv-add-all and libexec/jjenv-list-all. NOT a standalone
 # command (it lives outside the jjenv-<cmd> naming so jjenv-commands ignores it).
@@ -41,6 +43,9 @@ _jjenv_add_candidate() {
 _jjenv_scan_glob() {
   local pattern="$1"
   _jjenv_log "scan: $pattern"
+  # Split only on newlines so roots containing spaces survive unquoted glob
+  # expansion (the pattern must stay unquoted for the glob to expand).
+  local IFS=$'\n'
   local p
   for p in $pattern; do
     [ -e "$p" ] || continue

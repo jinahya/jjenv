@@ -62,8 +62,20 @@ with **defaults enabled** and asserts that the `/usr/lib/jvm/*` glob matches
 the real OpenJDK install. This is what closes the loop on the Linux discovery
 branch.
 
-Caveat: neither container ships bash 3.2, so bash 3.2 incompatibilities are
-still only caught by the local macOS run.
+Caveat: neither container ships bash 3.2. bash 3.2 incompatibilities are
+caught by the local macOS run and by the `macos-latest` CI job (the helper pins
+`PATH` to `/usr/bin:/bin`, so the scripts under test run on `/bin/bash` 3.2).
+
+### CI and lint
+
+`.github/workflows/ci.yml` runs on every push to `main` and every PR:
+
+- `test` — bats on `macos-latest` (bash 3.2) and `ubuntu-latest`.
+- `shellcheck` — lints `bin/`, `libexec/`, `completions/jjenv.bash`, and the
+  test shell scripts. `.shellcheckrc` sets `source-path=SCRIPTDIR` so the
+  `lib/` source in each command resolves. Keep it warning-free; if you add a
+  script, add it to the job's file list.
+- `smoke-linux` — `test/smoke-linux.sh` against real OpenJDK on Debian.
 
 ## Target bash version: 3.2
 
@@ -143,7 +155,7 @@ against a tag in *this* repo.
 
 To cut a new release:
 
-1. Commit changes here, push to `main`.
+1. Bump `libexec/jjenv---version`, commit, push to `main`, and wait for CI.
 2. `git tag vX.Y.Z && git push --tags`.
 3. Compute the sha256:
    `curl -fsSL https://github.com/jinahya/jjenv/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256`.
@@ -156,9 +168,9 @@ To cut a new release:
    brew audit --strict --online jjenv
    ```
 
-`_HOMEBREW_CORE.asciidoc` in this repo is the source of truth for the tap
-layout, formula shape, and the eventual path to `homebrew-core`. Read it
-before changing the publishing flow.
+Remember to bump the string in `libexec/jjenv---version` before tagging. The
+formula's `test do` block asserts `version.to_s` against `jjenv --version`, so
+a stale string fails `brew test`.
 
 ## Documentation files
 
@@ -167,7 +179,5 @@ before changing the publishing flow.
   with `README.md`.** Both link to each other at the top
   (`**English** · [한국어](README_ko.md)` and vice versa). When you change one,
   change the other in the same commit.
-- `_HOMEBREW_CORE.asciidoc` — notes on the personal-tap layout, the formula
-  shape, and the long-term path to homebrew-core.
 - `LICENSE` — MIT, © 2026 Jin Kwon. Must remain MIT for the formula's
   `license "MIT"` declaration to stay valid.

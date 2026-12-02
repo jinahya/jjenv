@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: bats (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS: test_helper.bash pins PATH to /usr/bin:/bin, so the jjenv
+        # scripts under test run on the system /bin/bash 3.2 — the target.
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bats (macOS)
+        if: runner.os == 'macOS'
+        run: brew install bats-core
+      - name: Install bats (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Show bash under test
+        run: /bin/bash --version | head -1
+      - run: ./run-tests.sh
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck --version
+      - run: >
+          shellcheck -s bash -x
+          bin/jjenv libexec/jjenv libexec/jjenv-* libexec/lib/*.bash
+          completions/jjenv.bash run-tests.sh test/smoke-linux.sh
+          test/test_helper.bash
+
+  smoke-linux:
+    name: smoke (Debian + real OpenJDK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./test/smoke-linux.sh
