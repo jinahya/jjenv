@@ -157,10 +157,16 @@ To cut a new release:
 
 1. Bump `libexec/jjenv---version`, commit, push to `main`, and wait for CI.
 2. `git tag vX.Y.Z && git push --tags`.
-3. Compute the sha256:
-   `curl -fsSL https://github.com/jinahya/jjenv/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256`.
-4. In the tap repo, bump `url` and `sha256` in `Formula/jjenv.rb`, commit, push.
-5. Smoke test:
+3. `.github/workflows/release.yml` fires on the tag: it fails if the tag
+   doesn't match `jjenv --version`, otherwise it bumps `url` + `sha256` in the
+   tap's `Formula/jjenv.rb` and commits directly to the tap's default branch
+   (via `mislav/bump-homebrew-formula-action`, using the `HOMEBREW_TAP_TOKEN`
+   secret — a fine-grained PAT with Contents read/write on
+   `jinahya/homebrew-tap` only). Wait for it to go green.
+   Manual fallback if the workflow can't run: compute the sha256 with
+   `curl -fsSL https://github.com/jinahya/jjenv/archive/refs/tags/vX.Y.Z.tar.gz | shasum -a 256`,
+   then bump `url` and `sha256` in the tap repo by hand, commit, push.
+4. Smoke test:
    ```bash
    brew update
    brew upgrade jinahya/tap/jjenv

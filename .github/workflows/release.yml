@@ -1,0 +1,41 @@
+name: Release
+
+# On a vX.Y.Z tag push: verify the tag matches libexec/jjenv---version, then
+# bump url + sha256 in jinahya/homebrew-tap's Formula/jjenv.rb.
+#
+# Requires the HOMEBREW_TAP_TOKEN secret: a fine-grained PAT with
+# "Contents: read and write" on jinahya/homebrew-tap only.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  bump-formula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check tag matches jjenv --version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          actual="$(bin/jjenv --version)"
+          if [ "$actual" != "jjenv $tag" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match '$actual' (bump libexec/jjenv---version)"
+            exit 1
+          fi
+
+      - name: Bump Homebrew formula
+        uses: mislav/bump-homebrew-formula-action@v3
+        with:
+          formula-name: jjenv
+          formula-path: Formula/jjenv.rb
+          homebrew-tap: jinahya/homebrew-tap
+          download-url: https://github.com/jinahya/jjenv/archive/refs/tags/${{ github.ref_name }}.tar.gz
+          commit-message: |
+            {{formulaName}} {{version}}
+        env:
+          COMMITTER_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
